@@ -684,7 +684,7 @@ int main(void)
   georeferencing_Handle = osThreadNew(task_georeferencing, NULL, &georeferencing__attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
-  gnss_taskHandle = osThreadNew(task_gnss, NULL, &gnss_task_attributes);
+  //gnss_taskHandle = osThreadNew(task_gnss, NULL, &gnss_task_attributes);
   /* USER CODE END RTOS_THREADS */
 
   /* USER CODE BEGIN RTOS_EVENTS */
@@ -3107,6 +3107,9 @@ void task_main(void *argument)
 	else
 		offline_taskHandle = osThreadNew(task_offline, NULL, &offline_task_attributes);
 
+	if (gps_enabled == true)
+	    gnss_taskHandle = osThreadNew(task_gnss, NULL, &gnss_task_attributes);
+
 	/* Infinite loop */
 
 	//HAL_LPTIM_Counter_Start_IT(&hlptim1, 797);	//DEBUG - 0.01 ms
@@ -3252,13 +3255,13 @@ void task_signal_processing(void *argument)
 		osSemaphoreAcquire(sem125_countingHandle, osWaitForever);
 
 		//TODO: Move this out of task_signal_processing
-		if (start == true && hlpuart1.RxState == HAL_UART_STATE_READY)
+		if (gps_enabled == true && start == true && hlpuart1.RxState == HAL_UART_STATE_READY)
 		{
-			__HAL_UART_CLEAR_FLAG(&hlpuart1, UART_CLEAR_OREF | UART_CLEAR_NEF | UART_CLEAR_PEF | UART_CLEAR_FEF);
-			old_pos = 0;
-			parse_idx = 0;
-			HAL_UARTEx_ReceiveToIdle_DMA(&hlpuart1, gnss_rx_buffer, gnss_buff_len);
-			__HAL_DMA_DISABLE_IT(hlpuart1.hdmarx, DMA_IT_HT);
+		    __HAL_UART_CLEAR_FLAG(&hlpuart1, UART_CLEAR_OREF | UART_CLEAR_NEF | UART_CLEAR_PEF | UART_CLEAR_FEF);
+		    old_pos = 0;
+		    parse_idx = 0;
+		    HAL_UARTEx_ReceiveToIdle_DMA(&hlpuart1, gnss_rx_buffer, gnss_buff_len);
+		    __HAL_DMA_DISABLE_IT(hlpuart1.hdmarx, DMA_IT_HT);
 		}
 
 		#ifdef NO_MIC
